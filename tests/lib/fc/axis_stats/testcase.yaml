@@ -7,3 +7,16 @@ tests:
       - native_sim/native/64
     integration_platforms:
       - native_sim/native/64
+  # The same suite against the Rust implementation. QEMU covers the Arm struct layout.
+  lib.fc.axis_stats.rust:
+    extra_configs:
+      - CONFIG_FC_RUST=y
+    tags:
+      - fc
+      - axis_stats
+      - rust
+    platform_allow:
+      - native_sim/native/64
+      - mps2/an521/cpu0
+    integration_platforms:
+      - native_sim/native/64

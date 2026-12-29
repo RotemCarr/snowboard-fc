@@ -387,6 +387,15 @@ ZTEST(fc_arming, test_rc_frame_in_future_blocks)
 	expect_single_block(FC_ARMING_BLOCK_NO_RC_LINK);
 }
 
+/* now - last_frame wraps to a small age, which must not look valid (D2). */
+ZTEST(fc_arming, test_rc_frame_in_far_future_blocks)
+{
+	clear_boot_latch();
+	in.rc_last_frame_us = UINT64_MAX;
+	in.now_us = 1000U;
+	expect_single_block(FC_ARMING_BLOCK_NO_RC_LINK);
+}
+
 /* A 32-bit truncation of the age would wrap to 1 ms and look valid. */
 ZTEST(fc_arming, test_rc_age_beyond_32bit_range_is_lost)
 {

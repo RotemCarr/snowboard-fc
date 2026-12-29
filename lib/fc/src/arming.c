@@ -17,11 +17,12 @@
 /* -------------------------- Helper functions -------------------------- */
 static bool is_rc_link_valid(const fc_arming_config_t *cfg, const fc_arming_input_t *in)
 {
-	if (in->rc_last_frame_us != 0U) {
-		return in->now_us - in->rc_last_frame_us < cfg->rc_timeout_us;
+	/* 0 means no frame was ever received. A frame later than now would wrap the age. */
+	if (in->rc_last_frame_us == 0U || in->rc_last_frame_us > in->now_us) {
+		return false;
 	}
 
-	return false;
+	return in->now_us - in->rc_last_frame_us < cfg->rc_timeout_us;
 }
 
 static bool is_throttle_low(const fc_arming_config_t *cfg, const fc_arming_input_t *in)

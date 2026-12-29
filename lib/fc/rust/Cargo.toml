@@ -1,0 +1,23 @@
+[package]
+name = "fc_rust"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+libm = "0.2"
+
+[build-dependencies]
+cbindgen = { version = "0.29", default-features = false }
+
+[profile.dev]
+panic = "abort" # no_std has no unwinding; lets `cargo check` and IDEs work on the host
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"

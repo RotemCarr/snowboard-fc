@@ -137,13 +137,29 @@ jobs:
         working-directory: workspace
         run: west sdk install --toolchains arm-zephyr-eabi -b "$HOME"
 
+      # The runner ships rustup; the version comes from rust-toolchain.toml.
+      - name: Rust toolchain
+        working-directory: workspace/snowboard-fc/lib/fc/rust
+        run: rustup toolchain install
+
+      - name: Rust unit tests
+        working-directory: workspace/snowboard-fc/lib/fc/rust
+        run: cargo test --locked
+
       - name: Build apps/fc
         working-directory: workspace
         run: |
           west build -b "$BOARD" snowboard-fc/apps/fc -d build/fc
           west manifest --freeze -o build/fc/west-frozen.yml
 
-      # lib/fc is plain C, tested with ztest on native_sim from tests/lib/fc.
+      # apps/fc uses the Rust flight logic. This checks that C still builds too.
+      - name: Build apps/fc (CONFIG_FC_RUST=n)
+        working-directory: workspace
+        run: |
+          west build -b "$BOARD" snowboard-fc/apps/fc -d build/fc-c -- -DCONFIG_FC_RUST=n
+
+      # lib/fc is tested with ztest on native_sim from tests/lib/fc. Modules
+      # that also exist in Rust run the same suite against both.
       # The step stays off until the first testcase.yaml exists there.
       - name: Unit tests (native_sim)
         if: hashFiles('workspace/snowboard-fc/tests/lib/fc/**/testcase.yaml') != ''
