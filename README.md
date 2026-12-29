@@ -30,6 +30,7 @@ RFC 0002 adds `apps/bringup/` (self-test firmware), `drivers/` (DShot, CRSF), `d
 
 - [Zephyr's host dependencies](https://docs.zephyrproject.org/latest/develop/getting_started/index.html) and the Zephyr SDK
 - `west` (`pip install west`)
+- [`rustup`](https://rustup.rs), for the [Rust flight logic](#rust-flight-logic) that `apps/fc` uses
 
 ### Set up a workspace
 
@@ -60,6 +61,16 @@ From the workspace root:
 ```sh
 west build -b snowboard/rp2350a/m33 snowboard-fc/apps/fc
 ```
+
+### Rust flight logic
+
+`fc/arming.h` and `fc/axis_stats.h` have two implementations: C in `lib/fc/src/` and Rust in `lib/fc/rust/`. `CONFIG_FC_RUST=y` selects Rust; `apps/fc` sets it in `prj.conf`. The pure logic is in `src/` and its C interface in `src/ffi/`; the Zephyr build runs cargo, generates the C headers from the Rust code with cbindgen, and links the library. Callers do not change. To build with the C versions instead:
+
+```sh
+west build -b snowboard/rp2350a/m33_0 snowboard-fc/apps/fc -- -DCONFIG_FC_RUST=n
+```
+
+`lib/fc/rust/rust-toolchain.toml` pins the Rust version, and rustup installs it on first use. A behaviour change must be made in both implementations; each suite in `tests/lib/fc` that covers such a module runs against both. `cargo test` in `lib/fc/rust` runs the Rust unit tests on the host.
 
 ### Flash
 

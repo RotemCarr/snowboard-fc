@@ -3,3 +3,13 @@ config FC_LIB
 	help
 	  Arming state machine, filters, PID and mixer (lib/fc).
 	  Pure C with no Zephyr dependencies.
+
+config FC_RUST
+	bool "Use the Rust implementations in lib/fc"
+	depends on FC_LIB
+	depends on CPU_CORTEX_M33 || (ARCH_POSIX && 64BIT)
+	help
+	  Build arming and axis_stats from the Rust crate in lib/fc/rust
+	  instead of the C sources. Their C headers are generated from the
+	  Rust code during the build; the C API is the same.
+	  Needs cargo; lib/fc/rust/rust-toolchain.toml pins the version.

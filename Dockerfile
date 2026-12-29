@@ -59,6 +59,12 @@ RUN mkdir -p /tmp/zreq && cd /tmp/zreq \
     && pip install --no-cache-dir -r requirements-run-test.txt \
     && pip install --no-cache-dir junitparser
 
+# Rust for CONFIG_FC_RUST, at the version pinned by the crate
+ENV PATH="/home/${USERNAME}/.cargo/bin:${PATH}"
+COPY lib/fc/rust/rust-toolchain.toml /tmp/rust/
+RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --no-modify-path --default-toolchain none \
+    && cd /tmp/rust && rustup toolchain install
+
 # native_sim is built with the host gcc, no Zephyr SDK needed
 ENV ZEPHYR_TOOLCHAIN_VARIANT=host
 ENV ZEPHYR_BASE=/workspace/zephyr
