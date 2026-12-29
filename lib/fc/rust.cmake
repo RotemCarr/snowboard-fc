@@ -34,7 +34,13 @@ add_custom_target(fc_rust_build
 add_library(fc_rust STATIC IMPORTED GLOBAL)
 set_target_properties(fc_rust PROPERTIES IMPORTED_LOCATION ${RUST_LIB})
 add_dependencies(fc_rust fc_rust_build)
-zephyr_link_libraries(fc_rust)
+# The C libraries go first. Otherwise the Rust library's own memcpy, memset and
+# soft-float routines would replace them in the whole image.
+zephyr_link_libraries(
+  $<TARGET_PROPERTY:linker,c_library>
+  $<TARGET_PROPERTY:linker,rt_library>
+  fc_rust
+)
 
 # Every C file may include the generated headers, so cargo has to run first.
 add_dependencies(zephyr_generated_headers fc_rust_build)
